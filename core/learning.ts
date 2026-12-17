@@ -112,6 +112,8 @@ export type Library = {
   subjects: Summary[];
   activity: { day: string; subject: string; seconds: number }[];
   folder: string;
+  coachFolder?: string;
+  advice?: { action: string; reason: string; practice: string };
 };
 function check(ok: unknown, reason: string): asserts ok {
   if (!ok) throw new StudyError(reason);

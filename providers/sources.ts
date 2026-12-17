@@ -176,11 +176,47 @@ export function cue(text: string, excerpt: string) {
         lines[i],
       );
     if (!m || +m[2] > 59 || +m[3] > 59) continue;
-    const phrase = m[4].startsWith("-->") ? lines[i + 1] || "" : m[4];
+    let phrase = m[4];
+    if (phrase.startsWith("-->")) {
+      phrase = "";
+      for (
+        let j = i + 1;
+        j < lines.length && lines[j].trim() && j <= i + 8;
+        j++
+      ) {
+        if (lines[j].includes("-->")) break;
+        phrase += " " + lines[j];
+      }
+    }
     if (normal(phrase).includes(normal(excerpt)))
       return Number(m[1] || 0) * 3600 + Number(m[2]) * 60 + Number(m[3]);
   }
   return null;
+}
+// A publisher may list the video and a separate SRT/VTT on one lesson page.
+// Link them only when the association is unambiguous.
+function subtitleLink(html: string, base: string, id: string) {
+  const videos = new Set<string>(),
+    captions = new Set<string>();
+  const parser = new Parser({
+    onopentag(tag, attrs) {
+      if (!["a", "track", "iframe"].includes(tag)) return;
+      const href = attrs.href || attrs.src;
+      if (!href) return;
+      try {
+        const link = new URL(href, base);
+        if (/\.(srt|vtt)$/i.test(link.pathname))
+          captions.add(safeURL(link.href).href);
+        const v = videoId(link);
+        if (v) videos.add(v);
+      } catch {
+        /* non-video navigation */
+      }
+    },
+  });
+  parser.end(html);
+  if (videos.size === 1 && videos.has(id) && captions.size === 1)
+    return [...captions][0];
 }
 export async function verifySource(
   src: Source,
@@ -198,18 +234,20 @@ export async function verifySource(
   );
   const at = new Date().toISOString();
   if (video) {
+    const link = subtitleLink(page.html, page.url, video);
+    const transcript = link ? await read(link, signal) : page;
     if (
       !page.html.includes(video) ||
-      !normal(page.text).includes(phrase) ||
+      !normal(transcript.text).includes(phrase) ||
       !/(transcript|subtitle|caption|자막|대본|[0-9]:[0-9][0-9])/i.test(
-        page.text,
+        transcript.text,
       )
     )
       throw Error("Transcript does not match");
-    const start = cue(page.text, src.excerpt);
+    const start = cue(transcript.text, src.excerpt);
     return {
       ...src,
-      transcript: page.url,
+      transcript: transcript.url,
       url:
         "https://www.youtube.com/watch?v=" +
         video +
@@ -222,7 +260,7 @@ export async function verifySource(
   return {
     ...src,
     transcript: "",
-    url: page.url,
+    url: page.url + new URL(src.url).hash,
     proof: { kind: "text", at, start: null },
   };
 }

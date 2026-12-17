@@ -152,6 +152,16 @@ export function dashboard(a: App) {
         </button>
       </div>
     </div>
+    ${
+      a.lib.advice
+        ? html`<article class="card block">
+            <h3>학습 코치의 제안</h3>
+            <p>${a.lib.advice.action}</p>
+            <small>${a.lib.advice.reason}</small
+            >${a.lib.advice.practice ? html`<p class="plain">연습 · ${a.lib.advice.practice}</p>` : nothing}
+          </article>`
+        : nothing
+    }
     <div class="stats card">
       <div>
         <small>${icon(Timer)} 최근 7일</small
@@ -408,8 +418,7 @@ export function dotDialog(a: App) {
     a,
     "Dot 관리 요청 복사",
     html`<p>
-        아래 문구를 개인 Dot 대화에 붙여 넣어 줘. 과목 이름과 진도, 보충할 단원,
-        복습 일정만 담았어. 원문·답안·메모·파일 경로는 포함하지 않아.
+        ${a.demo ? "체험용 예시 요약이야." : "개인 Dot 대화에 한 번 붙여 넣어 줘. 관리 폴더 경로와 명령만 전달하고, Dot이 직접 접근할 수 있을 때만 요약을 읽고 제안을 남겨."}
       </p>
       <textarea
         id="dotText"
@@ -418,7 +427,8 @@ export function dotDialog(a: App) {
         .value=${brief}
       ></textarea>
       <p>
-        자동 전송이나 동기화는 없어. 새 진도를 알려 주고 싶을 때 다시 복사해 줘.
+        자동 전송이나 예약은 없어. 외부 작업으로 넘기지 않도록 요청문에
+        명시했어.
       </p>
       <button
         class="primary"

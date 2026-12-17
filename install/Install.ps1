@@ -79,6 +79,10 @@ foreach ($f in 'THIRD-PARTY.txt','LICENSE','README.md') {
     $from=Join-Path $source $f
     if (Test-Path -LiteralPath $from) {Copy-Item -LiteralPath $from -Destination (Join-Path $app $f) -Force}
 }
+$coach=Join-Path $folder 'coach'
+[void][IO.Directory]::CreateDirectory($coach)
+if ((Get-Item -LiteralPath $coach -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {throw 'Use a regular coach directory.'}
+Copy-Item -LiteralPath (Join-Path $source 'host\coach.cjs') -Destination (Join-Path $coach 'coach.cjs') -Force
 $config=[ordered]@{extensionId=$extensionId;folder=$folder;codex=$codex;claude=$claude}
 [IO.File]::WriteAllText($settings,($config | ConvertTo-Json -Depth 5),$utf8)
 $launcher=Join-Path $bridge 'launch.cmd'

@@ -1,3 +1,4 @@
+import { overview, loadAdvice } from "./coach.ts";
 import { DatabaseSync } from "node:sqlite";
 import {
   lstatSync,
@@ -155,7 +156,13 @@ export class Store {
     const activity = this.db
       .prepare("SELECT * FROM activity ORDER BY day DESC")
       .all() as unknown as Library["activity"];
-    return { subjects, activity, folder: this.root };
+    return {
+      subjects,
+      activity,
+      folder: this.root,
+      coachFolder: join(this.root, "coach"),
+      advice: loadAdvice(this.root),
+    };
   }
   recordTime(id: string, subject: string, seconds: number) {
     this.transaction(() => {
@@ -242,7 +249,10 @@ export class Store {
       if (
         !this.db
           .prepare("SELECT 1 FROM courses WHERE revision!=projected LIMIT 1")
-          .get()
+          .get() &&
+        lstatSync(join(this.root, "coach", "summary.json"), {
+          throwIfNoEntry: false,
+        })
       )
         return "";
       this.transaction(() => {
@@ -256,6 +266,11 @@ export class Store {
             .prepare("UPDATE courses SET projected=revision WHERE id=?")
             .run(id);
         }
+        const folder = directory(join(this.root, "coach"));
+        write(
+          join(folder, "summary.json"),
+          JSON.stringify(overview(this.list().subjects), null, 2) + "\n",
+        );
       });
       return "";
     } catch {

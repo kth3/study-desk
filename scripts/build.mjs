@@ -53,10 +53,19 @@ const host = await build({
   target: "node24",
   format: "cjs",
 });
+const coach = await build({
+  ...opts,
+  entryPoints: ["host/coach-cli.ts"],
+  outfile: "dist/host/coach.cjs",
+  platform: "node",
+  target: "node24",
+  format: "cjs",
+});
 const packages = new Set();
 for (const input of [
   ...Object.keys(ui.metafile.inputs),
   ...Object.keys(host.metafile.inputs),
+  ...Object.keys(coach.metafile.inputs),
 ]) {
   const m = /node_modules\/((?:@[^/]+\/)?[^/]+)/.exec(input);
   if (m) packages.add(m[1]);

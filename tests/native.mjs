@@ -1,6 +1,7 @@
 import { chromium, expect } from "@playwright/test";
 import { join } from "node:path";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 const root = process.argv[2],
   live = process.argv[3] === "live";
@@ -127,6 +128,38 @@ try {
   }
   await button("홈으로").click();
   await waitText("50%");
+  if (!live) {
+    await button("Dot 관리 요청 복사").click();
+    const instructions = await p.locator("#dotText").inputValue();
+    assert.ok(
+      instructions.includes("coach.cjs claim") &&
+        !instructions.includes("(2+4+6)"),
+    );
+    await p.keyboard.press("Escape");
+    const cwd = join(config.folder, "coach");
+    const coach = (...args) =>
+      JSON.parse(
+        execFileSync(process.execPath, ["coach.cjs", ...args], {
+          cwd,
+          encoding: "utf8",
+        }),
+      );
+    const a = coach("claim");
+    assert.equal(a.state, "started");
+    writeFileSync(
+      join(cwd, a.file),
+      JSON.stringify({
+        action: "누적 복습 제안",
+        reason: "한 단원 통과",
+        practice: "새 예제로 설명해 봐.",
+      }),
+    );
+    assert.equal(coach("apply", a.id).notify, true);
+    assert.equal(coach("status").state, "done");
+    await p.clock.fastForward(16000);
+    await waitText("누적 복습 제안");
+    assert.equal(counter("claude:turn"), 1);
+  }
   await button("학습 일지").click();
   await waitText("(2+4+6)/3=4");
   assert.deepEqual(errors, []);

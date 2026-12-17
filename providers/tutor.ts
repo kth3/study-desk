@@ -58,7 +58,19 @@ export function schema(input: Input) {
 export function parseResult(input: Input, content: string): RecordData {
   let value: unknown;
   try {
-    value = JSON.parse(content);
+    value = JSON.parse(content, (key, v) => {
+      // Video links are assembled only in the host after caption verification.
+      if (
+        typeof v === "string" &&
+        !["url", "transcript", "excerpt"].includes(key)
+      ) {
+        return v.replace(
+          /https?:\/\/(?:[\w-]+\.)?(?:youtu\.be|youtube(?:-nocookie)?\.com)\/[^\s)\]]+/gi,
+          "[영상 출처는 확인된 자료 참조]",
+        );
+      }
+      return v;
+    });
   } catch {
     throw new StudyError(
       "튜터 응답이 잘렸어. 입력은 보존했으니 다시 시도해 줘.",
@@ -138,7 +150,7 @@ export function prompt(s: Subject, input: Input) {
   return [
     directions[input.intent],
     input.session.search
-      ? `Look up public materials yourself when needed. For NEW lessons, search for and OPEN an authoritative public HTTPS text or HTML page (not a search snippet or PDF); for practice, ground the new problem in an existing verified source or search for one. For open-ended requests, use search if facts may change, the learner requests it, or accuracy requires it. Do not search for private learner details. Write a new lesson/example/problem based on what you actually read. Include 1–3 sources when used, each with title, canonical url, excerpt (one SHORT verbatim phrase in its original language from the article body, 15–110 characters and <=18 words, plain text), relevance (specific fact used and how, in Korean), transcript (empty string for text). For YouTube use the actual watch URL, plus the public URL of a readable time-coded transcript containing the video ID and exact spoken excerpt in transcript. Never guess timestamps. If unable to open, do not cite it. Use alternative verifiable web pages. Never return bare candidate lists.`
+      ? `Look up public materials yourself when needed. For NEW lessons, search for and OPEN an authoritative public HTTPS text or HTML page (not a search snippet or PDF); for practice, ground the new problem in an existing verified source or search for one. For open-ended requests, use search if facts may change, the learner requests it, or accuracy requires it. Do not search for private learner details. Write a new lesson/example/problem based on what you actually read. Include 1–3 sources when used, each with title, canonical url, excerpt (one SHORT verbatim phrase in its original language from the article body, 15–110 characters and <=18 words, plain text), relevance (specific fact used and how, in Korean), transcript (empty string for text). For YouTube use the actual watch URL, plus the public URL of a readable time-coded transcript containing the video ID and exact spoken excerpt, or the publisher page linking this single YouTube video and its SRT/VTT, in transcript. Never guess timestamps. If unable to open, do not cite it. Use alternative verifiable web pages. Never return bare candidate lists.`
       : "No web search. Return empty sources and flag any facts needing external verification.",
     "Lesson fields: body 500–2500 chars, example 150–1200 chars, question <=1200 chars. Responses should usually fit a few paragraphs. Put intro or message first for streaming.",
     "Learner data (JSON):",

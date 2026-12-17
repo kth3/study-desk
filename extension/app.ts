@@ -214,6 +214,15 @@ export class App {
     }, 1000);
     setInterval(() => {
       if (!this.demo && this.online) void this.quota.refresh();
+      if (
+        this.page === "home" &&
+        !document.hidden &&
+        !this.demo &&
+        this.online &&
+        !this.busy &&
+        !this.modal
+      )
+        void this.refreshScreen();
       if (!document.hidden) this.draw();
     }, 15000);
   }
