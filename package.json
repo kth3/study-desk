@@ -1,0 +1,50 @@
+{
+  "name": "study-desk",
+  "version": "0.1.0",
+  "description": "Chrome에서 교재를 펼쳐 놓고 AI 튜터와 공부하는 로컬 학습 앱입니다. 진도와 복습 기록은 채팅방이 아니라 내 PC에 남습니다.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "e2e": "node tests/browser.mjs",
+    "release": "node scripts/release.mjs",
+    "format": "prettier --write core host extension providers tests scripts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kth3/study-desk.git"
+  },
+  "keywords": [],
+  "author": "kth3",
+  "license": "MPL-2.0",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/kth3/study-desk/issues"
+  },
+  "homepage": "https://github.com/kth3/study-desk#readme",
+  "dependencies": {
+    "dompurify": "3.5.1",
+    "fflate": "0.8.4",
+    "htmlparser2": "12.0.0",
+    "ipaddr.js": "2.5.0",
+    "katex": "0.19.1",
+    "lit": "3.3.3",
+    "lucide": "1.94.0",
+    "marked": "18.4.2",
+    "ts-fsrs": "6.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@resvg/resvg-js": "2.6.2",
+    "@types/chrome": "0.3.10",
+    "@types/node": "24.19.5",
+    "esbuild": "0.28.2",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  }
+}

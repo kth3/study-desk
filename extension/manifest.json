@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Study Desk · 스터디 데스크",
+  "short_name": "Study Desk",
+  "version": "0.1.0",
+  "description": "내 PC에 남는 교재, 이어지는 AI 수업. 진도와 오답, 복습 일지를 한 곳에서 관리하세요.",
+  "minimum_chrome_version": "120",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAthFgVBmpPafUb5tjSCUY8M7GdIGkB9T037bOfKZV2XC0rzd9jpVwQYQ93eJKNqvo860HawsnivXZtZDaGJ5fXEWHM/AHUjNrVgeKbLmc4TIpAyV5EVahJMxS9kmhbx72RSyrcKn5dXY/Yfp19Zqn8oMV+3CKB4U+RsLK5AFTGwJxChXp80ol/ddOXYBlEYbeK8/OvksJvJKs3RFaTZqMw7lRWfGarsRhArNT6vVovgPjTz7WacoaujIHHB2tuD29tW9vTokZTZoP9pLqzE/0TCYJ+cm6B3i5ZVapT5HZKSwXPRls6PmttlZloxKaPE/CjOZ6E+qDAxZ5EwFPunv4TwIDAQAB",
+  "permissions": ["nativeMessaging"],
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "action": { "default_title": "Study Desk 열기" },
+  "background": { "service_worker": "worker.js" },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
+  }
+}
